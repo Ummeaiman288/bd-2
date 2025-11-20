@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Happy Birthday battery</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Pacifico&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg-1:#FFDEE9;
+    --bg-2:#B5FFFC;
+    --card:#ffffff;
+    --accent:#ff6b6b;
+    --muted:#6b7280;
+    --radius:18px;
+    --card-w:720px;
+  }
+  html,body{
+    height:100%;
+    margin:0;
+    font-family:"Montserrat",sans-serif;
+    background: linear-gradient(135deg,var(--bg-1),var(--bg-2));
+    display:grid;
+    place-items:center;
+    padding:32px;
+  }
+  .card{
+    width:min(96%,var(--card-w));
+    background:white;
+    border-radius:var(--radius);
+    box-shadow:0 10px 30px rgba(0,0,0,0.1);
+    overflow:hidden;
+    display:grid;
+    grid-template-columns:1fr 360px;
+    position:relative;
+  }
+  @media (max-width:780px){
+    .card{ grid-template-columns:1fr; }
+  }
+  .left{
+    padding:34px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+  .title{
+    font-family:"Pacifico",cursive;
+    font-size:40px;
+    color:var(--accent);
+    margin:0;
+  }
+  .subtitle{
+    font-size:14px;
+    color:var(--muted);
+  }
+  .big{
+    font-size:28px;
+    font-weight:800;
+    margin:6px 0;
+  }
+  .message{
+    font-size:16px;
+    color:#374151;
+    line-height:1.5;
+  }
+  .cta-row{
+    margin-top:18px;
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    background: linear-gradient(90deg,var(--accent), #ff9a9a);
+    color:white;
+    border:0;
+    padding:10px 16px;
+    border-radius:12px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .btn.secondary{
+    background:white;
+    border:1px solid #ddd;
+    color:var(--accent);
+  }
+
+  .right{
+    background:#fff;
+    padding:20px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+  .photo{
+    width:320px;height:320px;
+    border-radius:14px;
+    overflow:hidden;
+    display:grid;
+    place-items:center;
+    background:#f3f3f3;
+  }
+  .photo img{ width:80%;height:90%;object-fit:cover; }
+
+  #confetti{position:absolute;inset:0;pointer-events:none;}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <canvas id="confetti"></canvas>
+
+  <div class="left">
+    <h1 class="title">Happy Birthday, <span id="friendName">Sohail</span>!</h1>
+    <div class="subtitle">My Forever 🎉 </div>
+    <div class="big" id="headline">To the one who makes every day brighter</div>
+    <p class="message" id="message">
+      Cheers to you — to laughs, late-night talks, memories, and all the adventures ahead.
+      Wishing you a day full of love and happiness!
+    </p>
+
+    <div class="cta-row">
+      <button class="btn" id="confettiBtn">Throw Confetti</button>
+      <button class="btn secondary" id="customizeBtn">Customize Text</button>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="photo" id="photoFrame">
+      <img id="photoImg"
+        src="./pggg.jpeg"
+        alt="Best friends photo">
+    </div>
+    <input id="photoInput" type="file" accept="image/*" style="display:none">
+  </div>
+</div>
+
+<script>
+/* ==== Customize text ==== */
+document.getElementById("customizeBtn").onclick = () =>{
+  const name = prompt("Friend's Name:", document.getElementById("friendName").textContent);
+  if(name) document.getElementById("friendName").textContent = name;
+
+  const headline = prompt("Headline:", document.getElementById("headline").textContent);
+  if(headline) document.getElementById("headline").textContent = headline;
+
+  const msg = prompt("Message:", document.getElementById("message").textContent);
+  if(msg) document.getElementById("message").textContent = msg;
+};
+
+/* ==== Replace photo ==== */
+document.getElementById("photoFrame").onclick = () =>{
+  document.getElementById("photoInput").click();
+};
+document.getElementById("photoInput").onchange = (e) =>{
+  const f = e.target.files[0];
+  if(f) document.getElementById("photoImg").src = URL.createObjectURL(f);
+};
+
+/* ==== Confetti ==== */
+const canvas = document.getElementById("confetti");
+const ctx = canvas.getContext("2d");
+function resize(){ canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; }
+resize(); window.onresize = resize;
+
+let particles = [];
+function burst(){
+  for(let i=0;i<80;i++){
+    particles.push({
+      x:canvas.width/2,
+      y:50,
+      vx:(Math.random()-0.5)*6,
+      vy:(Math.random()*-5),
+      s:6,
+      c:["#ff6b6b","#ffd166","#8bd3c7","#9b8cff"][Math.floor(Math.random()*4)],
+      life:100
+    });
+  }
+  requestAnimationFrame(update);
+}
+function update(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    p.vy+=0.1;
+    p.x+=p.vx; p.y+=p.vy;
+    p.life--;
+    ctx.fillStyle=p.c;
+    ctx.fillRect(p.x,p.y,p.s,p.s);
+  });
+  particles = particles.filter(p=>p.life>0 && p.y<canvas.height);
+  if(particles.length) requestAnimationFrame(update);
+}
+document.getElementById("confettiBtn").onclick = burst;
+</script>
+
+</body>
+</html>
